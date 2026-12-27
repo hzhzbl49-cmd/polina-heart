@@ -1,36 +1,42 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>для Полины ❤</title>
-  <meta name="theme-color" content="#000000" />
-  <meta property="og:title" content="кое-что важное ❤" />
-  <meta property="og:description" content="Полина, открой — это для тебя" />
-  <link rel="stylesheet" href="style.css" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Marck+Script&family=Playfair+Display:ital,wght@1,600;1,700&display=swap" rel="stylesheet" />
-  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link rel="preconnect" href="https://googleapis.com">
+  <link rel="preconnect" href="https://gstatic.com" crossorigin>
+  <link href="https://googleapis.com" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://telegram.org"></script>
 </head>
 <body>
-  <canvas id="heart" aria-hidden="true"></canvas>
+  <div id="bg"></div>
+  <canvas id="heart"></canvas>
 
-  <section id="intro">
+  <div id="intro">
     <div class="terminal">
-      <p class="line dim" id="line1"></p>
-      <p class="line" id="line2"></p>
-      <p class="line prompt" id="line3"></p>
+      <div id="line1" class="line"></div>
+      <div id="line2" class="line"></div>
+      <div id="line3" class="line prompt"></div>
     </div>
-
     <button id="secretBtn" class="secret-btn" type="button">
-      <span class="lock">&#128274;</span> СЕКРЕТНОЕ СООБЩЕНИЕ
+      <span class="lock">🔒</span>
+      <span>СЕКРЕТНОЕ СООБЩЕНИЕ</span>
     </button>
+    <div id="hint" class="hint">(или просто нажми в любом месте)</div>
+  </div>
 
-    <p id="hint" class="hint">(или просто нажми в любом месте)</p>
-  </section>
+  <div id="choice" class="choice">
+    <button id="yesBtn" class="choice-btn yes" type="button">Да ❤</button>
+    <button id="noBtn" class="choice-btn no" type="button">Нет</button>
+  </div>
 
-  <script src="languages.js"></script>
+  <div id="final" class="final">
+    <p id="finalText"></p>
+  </div>
+
+  <script src="words.js"></script>
   <script src="heart.js"></script>
 </body>
 </html>
