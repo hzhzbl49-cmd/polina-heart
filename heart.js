@@ -1,7 +1,3 @@
-/* Сердечко из слов «я тебя люблю» на разных языках.
-   Как в видео: строки слов плотно укладываются и обрезаются по контуру
-   сердца (маска clip). Силуэт всегда ровный и чёткий, слова физически
-   не могут вылезти за границы. Заполнение идёт снизу вверх. */
 (function () {
   "use strict";
 
@@ -13,40 +9,46 @@
   var line1 = document.getElementById("line1");
   var line2 = document.getElementById("line2");
   var line3 = document.getElementById("line3");
+  var bgLayer = document.getElementById("bg");
+  var choice = document.getElementById("choice");
+  var yesBtn = document.getElementById("yesBtn");
+  var noBtn = document.getElementById("noBtn");
+  var finalEl = document.getElementById("final");
+  var finalText = document.getElementById("finalText");
 
-  /* ---------- Telegram Mini App ---------- */
+  (function loadBg() {
+    if (!bgLayer) return;
+    var probe = new Image();
+    probe.onload = function () { bgLayer.classList.add("ready"); };
+    probe.src = "bg.jpg";
+  })();
+
   var tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
   if (tg) {
     try {
       tg.ready();
       tg.expand();
       if (tg.disableVerticalSwipes) tg.disableVerticalSwipes();
-      if (tg.setHeaderColor) tg.setHeaderColor("#000000");
-      if (tg.setBackgroundColor) tg.setBackgroundColor("#000000");
-    } catch (e) { /* вне Telegram просто игнорируем */ }
+      if (tg.setHeaderColor) tg.setHeaderColor("#fffafb");
+      if (tg.setBackgroundColor) tg.setBackgroundColor("#fffafb");
+    } catch (e) {}
   }
 
-  /* палитра: красный — от светлого к тёмному, без неона */
   var COLORS = [
-    [0.05, "#ff8877"],
-    [0.13, "#f24a34"],
-    [0.30, "#e02616"],
-    [0.28, "#bd1408"],
-    [0.16, "#8c0d05"],
-    [0.08, "#5a0703"]
+    [0.08, "#fb7185"],
+    [0.20, "#f43f5e"],
+    [0.32, "#e11d48"],
+    [0.22, "#be123c"],
+    [0.12, "#9f1239"],
+    [0.06, "#881337"]
   ];
 
-  var FONTS = [
-    'system-ui, -apple-system, "Segoe UI", sans-serif',
-    'Georgia, "Times New Roman", serif',
-    '"Trebuchet MS", "Segoe UI", sans-serif'
-  ];
+  var WEIGHTS = ["500", "600", "700"];
 
-  var OUTLINE_MS = 1400;   /* прорисовка контура */
-  var FILL_MS = 4200;      /* заполнение словами снизу вверх */
+  var OUTLINE_MS = 1400;
+  var FILL_MS = 4200;
   var PHRASE_AT = FILL_MS + 300;
 
-  /* ---------- интро ---------- */
   function wait(ms) {
     return new Promise(function (r) { setTimeout(r, ms); });
   }
@@ -62,20 +64,20 @@
         el.innerHTML = esc(text.slice(0, i)) + '<span class="caret"></span>';
         if (i >= text.length) { resolve(); return; }
         i += 1;
-        setTimeout(step, speed + Math.random() * 28);
+        setTimeout(step, speed + Math.random() * 24);
       })();
     });
   }
 
   function runIntro() {
-    typeInto(line1, "[system] Initializing heart.PROTOCOL_v2.0...", 26)
-      .then(function () { return wait(240); })
+    line1.innerHTML = '<span class="dim">ДЛЯ САМОЙ ЛУЧШЕЙ</span>';
+    wait(280)
       .then(function () {
-        line2.innerHTML = '<span class="dim">[status]</span> <span class="ok">READY</span>';
-        return wait(430);
+        line2.innerHTML = '<span class="dim">СТАТУС: <span class="ok">ОСОБЕННЫЙ МОМЕНТ</span></span>';
+        return wait(380);
       })
       .then(function () {
-        return typeInto(line3, "> Полина, у меня есть кое-что важное", 34);
+        return typeInto(line3, "Полина, у меня есть кое-что важное...", 34);
       })
       .then(function () {
         btn.classList.add("show");
@@ -83,7 +85,6 @@
       });
   }
 
-  /* ---------- сердце ---------- */
   var WORDS = [];
   var POLY = [];
   var W = 0, H = 0, DPR = 1;
@@ -106,13 +107,6 @@
     return 1 - Math.pow(1 - x, 3);
   }
 
-  /* лёгкий «перелёт» — слово чуть проскакивает размер и садится на место */
-  function easeOutBack(x) {
-    var c1 = 1.70158, c3 = c1 + 1;
-    return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2);
-  }
-
-  /* двойной удар сердца, 0..1 */
   function heartbeat(sec) {
     var x = sec % 1.35;
     function lobe(center, width) {
@@ -131,7 +125,6 @@
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   }
 
-  /* контур сердца: x = 16 sin^3 t, y = 13 cos t - 5 cos 2t - 2 cos 3t - cos 4t */
   function heartXY(t) {
     return {
       x: 16 * Math.pow(Math.sin(t), 3),
@@ -148,7 +141,6 @@
       p = heartXY(t);
       pts.push({ x: cx + p.x * unit, y: cy - p.y * unit });
     }
-    /* список начинаем с нижнего острия — с него рисуем контур */
     var lowest = 0;
     for (i = 1; i < pts.length; i++) if (pts[i].y > pts[lowest].y) lowest = i;
     POLY = pts.slice(lowest).concat(pts.slice(1, lowest + 1));
@@ -163,7 +155,6 @@
     c.closePath();
   }
 
-  /* горизонтальные границы сердца на заданной высоте */
   function xRangeAt(y) {
     var min = Infinity, max = -Infinity;
     for (var i = 0; i < POLY.length - 1; i++) {
@@ -182,17 +173,17 @@
   function buildWords() {
     unit = Math.min((W * 0.96) / 32, (H * 0.86) / 29.13);
     cx = W / 2;
-    cy = H / 2 - 2.435 * unit;          /* визуальное центрирование */
+    cy = H / 2 - 2.435 * unit;
     topY = cy - 12.13 * unit;
     bottomY = cy + 17 * unit;
 
     buildPath();
 
     var measure = document.createElement("canvas").getContext("2d");
-    var baseFont = unit * 1.0;           /* крупно — каждое слово читается */
-    var rowH = baseFont * 1.18;          /* воздух между строками */
+    var baseFont = unit * 0.92;
+    var rowH = baseFont * 1.22;
     var list = [];
-    var y, range, x, fs, font, text, wdt, gap;
+    var y, range, x, fs, weight, fontStr, text, wdt, gap;
 
     for (y = topY + rowH * 0.5; y < bottomY; y += rowH) {
       range = xRangeAt(y);
@@ -203,18 +194,18 @@
       while (x < range.right - baseFont * 0.1) {
         var rr = Math.random();
         fs = baseFont * (rr < 0.12
-          ? 1.18 + Math.random() * 0.18          /* иногда заметно крупнее */
+          ? 1.15 + Math.random() * 0.15
           : rr < 0.45
-            ? 1.02 + Math.random() * 0.14
-            : 0.9 + Math.random() * 0.14);
+            ? 1.0 + Math.random() * 0.12
+            : 0.88 + Math.random() * 0.12);
 
-        font = FONTS[(Math.random() * FONTS.length) | 0];
+        weight = WEIGHTS[(Math.random() * WEIGHTS.length) | 0];
+        fontStr = weight + " " + fs.toFixed(1) + 'px "Montserrat", sans-serif';
         text = LOVE_WORDS[(Math.random() * LOVE_WORDS.length) | 0];
 
-        measure.font = fs.toFixed(1) + "px " + font;
+        measure.font = fontStr;
         wdt = measure.measureText(text).width;
 
-        /* слово не должно быть шире самого сердца */
         if (wdt > range.right - range.left + baseFont) {
           x += baseFont * 0.5;
           continue;
@@ -224,25 +215,24 @@
           x: x + wdt / 2,
           y: y + (Math.random() - 0.5) * rowH * 0.05,
           fs: fs,
-          font: font,
+          font: fontStr,
           text: text,
           color: pickColor(),
-          alpha: 0.9 + Math.random() * 0.1,
+          alpha: 0.94 + Math.random() * 0.06,
           delay: 0,
           dur: 620
         });
 
-        gap = baseFont * (0.26 + Math.random() * 0.3);   /* просветы между словами */
+        gap = baseFont * (0.28 + Math.random() * 0.28);
         x += wdt + gap;
       }
     }
 
-    /* заполнение: снизу вверх и мягко слева-направо — плавной волной */
     var span = Math.max(1, bottomY - topY);
     var halfW = 16 * unit;
     var leftX = cx - halfW;
     for (var i = 0; i < list.length; i++) {
-      var depth = (bottomY - list[i].y) / span;          /* 0 внизу, 1 сверху */
+      var depth = (bottomY - list[i].y) / span;
       var nx = Math.min(1, Math.max(0, (list[i].x - leftX) / (2 * halfW)));
       list[i].delay = depth * FILL_MS * 0.82 + nx * FILL_MS * 0.18 + Math.random() * 70;
     }
@@ -250,13 +240,12 @@
     WORDS = list;
   }
 
-  /* слово плавно проявляется и мягко «приподнимается» на место — без вспышек */
   function paintWord(c, w, p) {
     var e = easeOut(p);
     c.save();
     c.translate(w.x, w.y + (1 - e) * w.fs * 0.5);
     c.globalAlpha = w.alpha * e;
-    c.font = w.fs.toFixed(1) + "px " + w.font;
+    c.font = w.font;
     c.textAlign = "center";
     c.textBaseline = "middle";
     c.fillStyle = w.color;
@@ -265,43 +254,51 @@
   }
 
   var PHRASE = "Полина, ты будешь со мной навсегда?";
+  var YES_TEXT = "Ты моя навсегда ❤";
+  var NO_TEXT = "Ты всё равно будешь всегда со мной ❤";
 
-  /* только фраза — крупно, каллиграфическим шрифтом, красным градиентом.
-     Под ней мягкая тёмная виньетка (эллипс, растворяется к краям),
-     поэтому текст читается поверх слов и не выглядит баннером. */
-  function paintPhrase(c, np) {
+  var mode = "choice";
+  var choiceShown = false;
+  var answerFade = 0;
+  var zoom = 1;
+  var particles = [];
+  var flash = 0;
+  var lastNow = 0;
+
+  function paintPhrase(c, np, mul) {
+    if (mul === undefined) mul = 1;
     var inP = easeOut(Math.min(1, np / 0.6));
+    inP *= mul;
+    if (inP <= 0.001) return;
 
-    var FONT = "'Marck Script', 'Segoe Script', 'Playfair Display', Georgia, cursive";
-    var maxW = W * 0.9;
-    var fs = unit * 2.3;
+    var maxW = W * 0.88;
+    var fs = unit * 1.95;
 
     c.save();
     c.textAlign = "center";
     c.textBaseline = "middle";
 
-    c.font = fs.toFixed(1) + "px " + FONT;
+    c.font = '800 ' + fs.toFixed(1) + 'px "Montserrat", sans-serif';
     var tw = c.measureText(PHRASE).width;
     if (tw > maxW) {
       fs *= maxW / tw;
-      c.font = fs.toFixed(1) + "px " + FONT;
+      c.font = '800 ' + fs.toFixed(1) + 'px "Montserrat", sans-serif';
       tw = maxW;
     }
 
     var py = cy + 0.6 * unit;
 
-    /* --- мягкая эллиптическая виньетка под фразой --- */
     if (inP > 0.001) {
-      var hR = Math.max(tw * 0.62, unit * 8);
-      var vR = unit * 5.2;
+      var hR = Math.max(tw * 0.65, unit * 8.5);
+      var vR = unit * 4.8;
       c.save();
       c.translate(cx, py);
       c.scale(1, vR / hR);
       var vig = c.createRadialGradient(0, 0, 0, 0, 0, hR);
-      vig.addColorStop(0,   "rgba(0,0,0,0.9)");
-      vig.addColorStop(0.5, "rgba(0,0,0,0.74)");
-      vig.addColorStop(0.8, "rgba(0,0,0,0.34)");
-      vig.addColorStop(1,   "rgba(0,0,0,0)");
+      vig.addColorStop(0,    "rgba(255, 255, 255, 0.96)");
+      vig.addColorStop(0.58, "rgba(255, 255, 255, 0.82)");
+      vig.addColorStop(0.86, "rgba(255, 255, 255, 0.34)");
+      vig.addColorStop(1,    "rgba(255, 255, 255, 0)");
       c.globalAlpha = inP;
       c.fillStyle = vig;
       c.beginPath();
@@ -310,48 +307,141 @@
       c.restore();
     }
 
-    /* --- мягкий тёмный ореол, чтобы читалось поверх слов --- */
-    c.globalAlpha = inP * 0.9;
-    c.fillStyle = "#000";
-    c.shadowColor = "rgba(0,0,0,0.95)";
-    c.shadowBlur = fs * 0.42;
-    c.fillText(PHRASE, cx, py);
-    c.fillText(PHRASE, cx, py);
-
-    /* --- сам текст: красный градиент --- */
     var grad = c.createLinearGradient(0, py - fs * 0.5, 0, py + fs * 0.5);
-    grad.addColorStop(0,   "#ff8a70");
-    grad.addColorStop(0.5, "#ff4030");
-    grad.addColorStop(1,   "#e0180e");
+    grad.addColorStop(0,   "#f43f5e");
+    grad.addColorStop(0.5, "#e11d48");
+    grad.addColorStop(1,   "#be123c");
     c.globalAlpha = inP;
-    c.shadowColor = "rgba(0,0,0,0.5)";
-    c.shadowBlur = fs * 0.06;
-    c.shadowOffsetY = fs * 0.03;
+    c.shadowColor = "rgba(255, 255, 255, 0.95)";
+    c.shadowBlur = fs * 0.22;
     c.fillStyle = grad;
     c.fillText(PHRASE, cx, py);
     c.shadowBlur = 0;
-    c.shadowOffsetY = 0;
 
     c.restore();
   }
 
+  function traceHeart(c, size) {
+    c.beginPath();
+    for (var i = 0; i <= 64; i++) {
+      var t = (i / 64) * Math.PI * 2;
+      var hx = 16 * Math.pow(Math.sin(t), 3);
+      var hy = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t);
+      var px = hx / 17 * size;
+      var py = -hy / 17 * size;
+      if (i === 0) c.moveTo(px, py);
+      else c.lineTo(px, py);
+    }
+    c.closePath();
+  }
+
+  function burst() {
+    for (var i = 0; i < 75; i++) {
+      var a = Math.random() * Math.PI * 2;
+      var sp = 2 + Math.random() * 7;
+      particles.push({
+        x: cx, y: cy,
+        vx: Math.cos(a) * sp,
+        vy: Math.sin(a) * sp - 2.4,
+        g: 5.2,
+        size: unit * (0.5 + Math.random() * 1.7),
+        rot: (Math.random() - 0.5) * 0.6,
+        vr: (Math.random() - 0.5) * 0.07,
+        life: 0,
+        max: 1.5 + Math.random() * 1.6,
+        color: pickColor()
+      });
+    }
+  }
+
+  function riseOne() {
+    particles.push({
+      x: Math.random() * W,
+      y: H + unit,
+      vx: (Math.random() - 0.5) * 0.7,
+      vy: -(0.7 + Math.random() * 1.5),
+      g: -0.05,
+      size: unit * (0.4 + Math.random() * 1.3),
+      rot: (Math.random() - 0.5) * 0.5,
+      vr: (Math.random() - 0.5) * 0.05,
+      life: 0,
+      max: 6 + Math.random() * 5,
+      color: pickColor()
+    });
+  }
+
+  function stepParticles(c, dt) {
+    for (var i = particles.length - 1; i >= 0; i--) {
+      var p = particles[i];
+      p.life += dt;
+      if (p.life > p.max) { particles.splice(i, 1); continue; }
+      p.vy += p.g * dt;
+      p.x += p.vx * dt * 60;
+      p.y += p.vy * dt * 60;
+      p.rot += p.vr;
+      if (p.y > H + unit * 4 || p.x < -unit * 4 || p.x > W + unit * 4) continue;
+      c.save();
+      c.translate(p.x, p.y);
+      c.rotate(p.rot);
+      c.globalAlpha = Math.max(0, 1 - p.life / p.max) * 0.95;
+      c.fillStyle = p.color;
+      traceHeart(c, p.size);
+      c.fill();
+      c.restore();
+    }
+  }
+
+  function showChoice() {
+    if (choiceShown) return;
+    choiceShown = true;
+    if (choice) choice.classList.add("show");
+  }
+
+  function answerYes() {
+    if (mode === "yes" || mode === "no") return;
+    mode = "yes";
+    if (choice) choice.classList.remove("show");
+    if (finalText) finalText.textContent = YES_TEXT;
+    if (finalEl) finalEl.classList.add("show", "glow");
+    flash = 0.65;
+    burst();
+  }
+
+  function answerNo() {
+    if (mode === "yes" || mode === "no") return;
+    mode = "no";
+    if (choice) choice.classList.remove("show");
+    if (finalText) finalText.textContent = NO_TEXT;
+    if (finalEl) finalEl.classList.add("show");
+  }
+
+  if (yesBtn) yesBtn.addEventListener("click", function (e) { e.stopPropagation(); answerYes(); });
+  if (noBtn) noBtn.addEventListener("click", function (e) { e.stopPropagation(); answerNo(); });
+
   function frame(now) {
     if (!running) return;
 
+    var dt = lastNow ? Math.min(0.05, (now - lastNow) / 1000) : 0;
+    lastNow = now;
+
     var t = now - startedAt;
     var beat = heartbeat(t / 1000);
-    var s = 1 + 0.010 * beat;              /* очень мягкое «дыхание» */
+
+    if (mode === "yes" || mode === "no") {
+      answerFade = Math.min(1, answerFade + dt * 1.3);
+      if (mode === "yes") zoom = Math.min(1.45, zoom + dt * 0.9);
+    }
+
+    var s = (1 + 0.010 * beat) * zoom;
 
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     ctx.clearRect(0, 0, W, H);
 
-    /* ВАЖНО: контур и слова живут в одном трансформе — иначе контур «уезжает» */
     ctx.save();
     ctx.translate(cx, cy);
     ctx.scale(s, s);
     ctx.translate(-cx, -cy);
 
-    /* 1) слова строго внутри маски-контура */
     ctx.save();
     tracePath(ctx);
     ctx.clip();
@@ -364,7 +454,6 @@
     }
     ctx.restore();
 
-    /* 2) контур сердца: рисуется от острия по кругу и растворяется */
     var op = Math.min(1, t / OUTLINE_MS);
     var fade = t < FILL_MS
       ? 0.45
@@ -377,20 +466,34 @@
       ctx.beginPath();
       ctx.moveTo(POLY[0].x, POLY[0].y);
       for (i = 1; i <= upto; i++) ctx.lineTo(POLY[i].x, POLY[i].y);
-      ctx.strokeStyle = "rgba(215,45,30," + fade.toFixed(3) + ")";
-      ctx.lineWidth = 1.2;
+      ctx.strokeStyle = "rgba(225,29,72," + fade.toFixed(3) + ")";
+      ctx.lineWidth = 1.4;
       ctx.lineJoin = "round";
       ctx.stroke();
       ctx.restore();
     }
 
-    /* 3) фраза в центре */
     var np = (t - PHRASE_AT) / 1400;
     if (np > 0) {
-      paintPhrase(ctx, Math.min(1, np));
+      paintPhrase(ctx, Math.min(1, np), 1 - answerFade);
+      if (np >= 1) showChoice();
     }
 
     ctx.restore();
+
+    if (mode === "yes") {
+      if (particles.length < 85 && Math.random() < 0.6) riseOne();
+      stepParticles(ctx, dt);
+    }
+
+    if (flash > 0.001) {
+      ctx.save();
+      ctx.globalAlpha = flash;
+      ctx.fillStyle = "#ffe4e6";
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      flash = Math.max(0, flash - dt * 1.7);
+    }
 
     requestAnimationFrame(frame);
   }
@@ -423,7 +526,6 @@
     }, 180);
   });
 
-  /* #auto в адресе — сразу показать сердце без интро (удобно для проверки) */
   if (window.location.hash === "#auto") {
     startHeart();
   } else {
