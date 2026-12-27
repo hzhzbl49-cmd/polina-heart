@@ -1,6 +1,37 @@
 (function () {
   "use strict";
 
+  /* автоподключение шрифта Montserrat и Telegram SDK без лишних тегов в HTML */
+  (function injectAssets() {
+    var fontLink = document.createElement("link");
+    fontLink.rel = "stylesheet";
+    fontLink.href = "https://fonts." + "googleapis.com";
+    document.head.appendChild(fontLink);
+
+    var tgScript = document.createElement("script");
+    tgScript.src = "https://telegram." + "org/js/telegram-web-app.js";
+    document.head.appendChild(tgScript);
+  })();
+
+  var WORDS_LIST = window.LOVE_WORDS || [
+    "я тебя люблю", "I love you", "Te amo", "Je t'aime", "Ich liebe dich",
+    "Ti amo", "Eu te amo", "Σ' αγαπώ", "愛してる", "好きだよ",
+    "我爱你", "사랑해", "أحبك", "אני אוהב אותך", "मैं तुमसे प्यार करता हूँ",
+    "Seni seviyorum", "Kocham cię", "Я тебе кохаю", "Miluji tě", "Jag älskar dig",
+    "Rakastan sinua", "Ik hou van jou", "Anh yêu em", "ฉันรักเธอ", "Aku cinta kamu",
+    "Te iubesc", "Szeretlek", "Обичам те", "Волим те", "Volim te",
+    "Ľúbim ťa", "Ljubim te", "Aš tave myliu", "Es mīlu tevi", "Ma armastan sind",
+    "Я цябе кахаю", "მე შენ მიყვარხარ", "Ես սիրում եմ քեզ", "Mən səni sevirəm", "Мен сені сүйемін",
+    "Men seni sevaman", "Мен сени сүйөм", "Би чамд хайртай", "دوستت دارم", "زه تا سره مينه لرم",
+    "مجھے تم سے محبت ہے", "আমি তোমাকে ভালোবাসি", "ਮੈਂ ਤੈਨੂੰ ਪਿਆਰ ਕਰਦਾ ਹਾਂ", "நான் உன்னை காதலிக்கிறேன்", "నేను నిన్ను ప్రేమిస్తున్నాను",
+    "ನಾನು ನಿನ್ನನ್ನು ಪ್ರೀತಿಸುತ್ತೇನೆ", "ഞാൻ നിന്നെ സ്നേഹിക്കുന്നു", "මම ඔයාට ආදරෙයි", "ខ្ញុំស្រលាញ់អ្នក", "ຂ້ອຍຮັກເຈົ້າ",
+    "ငါ မင်းကို ချစ်တယ်", "म तिमीलाई माया गर्छु", "T'estimo", "Maite zaitut", "Quérote",
+    "Ég elska þig", "Is breá liom tú", "Të dua", "Те сакам", "Ek is lief vir jou",
+    "Nakupenda", "እወድሻለሁ", "Waan ku jeclahay", "Ez te hez dikim", "Saya cinta awak",
+    "Mahal kita", "Mi amas vin", "Rwy'n dy garu di", "Tha gaol agam ort", "Mwen renmen ou",
+    "איך ליבע דיך"
+  ];
+
   var canvas = document.getElementById("heart");
   var ctx = canvas.getContext("2d");
   var intro = document.getElementById("intro");
@@ -23,8 +54,9 @@
     probe.src = "bg.jpg";
   })();
 
-  var tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
-  if (tg) {
+  function initTg() {
+    var tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    if (!tg) return;
     try {
       tg.ready();
       tg.expand();
@@ -33,6 +65,8 @@
       if (tg.setBackgroundColor) tg.setBackgroundColor("#fffafb");
     } catch (e) {}
   }
+  initTg();
+  setTimeout(initTg, 600);
 
   var COLORS = [
     [0.08, "#fb7185"],
@@ -70,6 +104,7 @@
   }
 
   function runIntro() {
+    if (!line1 || !line2 || !line3) return;
     line1.innerHTML = '<span class="dim">ДЛЯ САМОЙ ЛУЧШЕЙ</span>';
     wait(280)
       .then(function () {
@@ -80,8 +115,8 @@
         return typeInto(line3, "Полина, у меня есть кое-что важное...", 34);
       })
       .then(function () {
-        btn.classList.add("show");
-        hint.classList.add("show");
+        if (btn) btn.classList.add("show");
+        if (hint) hint.classList.add("show");
       });
   }
 
@@ -201,7 +236,7 @@
 
         weight = WEIGHTS[(Math.random() * WEIGHTS.length) | 0];
         fontStr = weight + " " + fs.toFixed(1) + 'px "Montserrat", sans-serif';
-        text = LOVE_WORDS[(Math.random() * LOVE_WORDS.length) | 0];
+        text = WORDS_LIST[(Math.random() * WORDS_LIST.length) | 0];
 
         measure.font = fontStr;
         wdt = measure.measureText(text).width;
@@ -502,8 +537,10 @@
     if (started) return;
     started = true;
 
-    intro.classList.add("hide");
-    setTimeout(function () { intro.style.display = "none"; }, 620);
+    if (intro) {
+      intro.classList.add("hide");
+      setTimeout(function () { intro.style.display = "none"; }, 620);
+    }
 
     canvas.classList.add("on");
     resize();
