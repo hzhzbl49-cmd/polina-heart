@@ -12,23 +12,41 @@
     document.head.appendChild(tgScript);
   })();
 
+  /* признания и особенные комплименты для Полины, из которых собирается сердце */
   var WORDS_LIST = window.LOVE_WORDS || [
-    "я тебя люблю", "I love you", "Te amo", "Je t'aime", "Ich liebe dich",
-    "Ti amo", "Eu te amo", "Σ' αγαπώ", "愛してる", "好きだよ",
-    "我爱你", "사랑해", "أحبك", "אני אוהב אותך", "मैं तुमसे प्यार करता हूँ",
-    "Seni seviyorum", "Kocham cię", "Я тебе кохаю", "Miluji tě", "Jag älskar dig",
-    "Rakastan sinua", "Ik hou van jou", "Anh yêu em", "ฉันรักเธอ", "Aku cinta kamu",
-    "Te iubesc", "Szeretlek", "Обичам те", "Волим те", "Volim te",
-    "Ľúbim ťa", "Ljubim te", "Aš tave myliu", "Es mīlu tevi", "Ma armastan sind",
-    "Я цябе кахаю", "მე შენ მიყვარხარ", "Ես սիրում եմ քեզ", "Mən səni sevirəm", "Мен сені сүйемін",
-    "Men seni sevaman", "Мен сени сүйөм", "Би чамд хайртай", "دوستت دارم", "زه تا سره مينه لرم",
-    "مجھے تم سے محبت ہے", "আমি তোমাকে ভালোবাসি", "ਮੈਂ ਤੈਨੂੰ ਪਿਆਰ ਕਰਦਾ ਹਾਂ", "நான் உன்னை காதலிக்கிறேன்", "నేను నిన్ను ప్రేమిస్తున్నాను",
-    "ನಾನು ನಿನ್ನನ್ನು ಪ್ರೀತಿಸುತ್ತೇನೆ", "ഞാൻ നിന്നെ സ്നേഹിക്കുന്നു", "මම ඔයාට ආදරෙයි", "ខ្ញុំស្រលាញ់អ្នក", "ຂ້ອຍຮັກເຈົ້າ",
-    "ငါ မင်းကို ချစ်တယ်", "म तिमीलाई माया गर्छु", "T'estimo", "Maite zaitut", "Quérote",
-    "Ég elska þig", "Is breá liom tú", "Të dua", "Те сакам", "Ek is lief vir jou",
-    "Nakupenda", "እወድሻለሁ", "Waan ku jeclahay", "Ez te hez dikim", "Saya cinta awak",
-    "Mahal kita", "Mi amas vin", "Rwy'n dy garu di", "Tha gaol agam ort", "Mwen renmen ou",
-    "איך ליבע דיך"
+    "я тебя люблю",
+    "ты самая красивая",
+    "моё счастье",
+    "моя нежность",
+    "ты мой космос",
+    "самая родная",
+    "моя душа",
+    "твоя улыбка бесценна",
+    "ты моё вдохновение",
+    "лучшая на свете",
+    "моя любовь",
+    "ты моё чудо",
+    "с тобой тепло",
+    "моё сердце твоё",
+    "ты невероятная",
+    "моя радость",
+    "самая любимая",
+    "ты мой свет",
+    "I love you",
+    "Te amo",
+    "Je t'aime",
+    "Ich liebe dich",
+    "Ti amo",
+    "Eu te amo",
+    "愛してる",
+    "我爱你",
+    "사랑해",
+    "Seni seviyorum",
+    "Я тебе кохаю",
+    "T'estimo",
+    "Maite zaitut",
+    "Nakupenda",
+    "Mahal kita"
   ];
 
   var canvas = document.getElementById("heart");
@@ -98,7 +116,7 @@
     });
   }
 
-  /* убрали статус — сразу печатается текст и открывается кнопка */
+  /* без статуса — только обращение к Полине */
   function runIntro() {
     if (line1) line1.innerHTML = "";
     if (line2) line2.innerHTML = "";
@@ -209,8 +227,8 @@
     buildPath();
 
     var measure = document.createElement("canvas").getContext("2d");
-    var baseFont = unit * 0.92;
-    var rowH = baseFont * 1.22;
+    var baseFont = unit * 0.88;
+    var rowH = baseFont * 1.24;
     var list = [];
     var y, range, x, fs, weight, fontStr, text, wdt, gap;
 
@@ -223,10 +241,10 @@
       while (x < range.right - baseFont * 0.1) {
         var rr = Math.random();
         fs = baseFont * (rr < 0.12
-          ? 1.15 + Math.random() * 0.15
+          ? 1.14 + Math.random() * 0.14
           : rr < 0.45
             ? 1.0 + Math.random() * 0.12
-            : 0.88 + Math.random() * 0.12);
+            : 0.86 + Math.random() * 0.12);
 
         weight = WEIGHTS[(Math.random() * WEIGHTS.length) | 0];
         fontStr = weight + " " + fs.toFixed(1) + 'px "Montserrat", sans-serif';
