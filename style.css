@@ -13,37 +13,71 @@ html, body {
   touch-action: manipulation;
 }
 
-body::after {
-  content: "";
+/* ---------- фон-фото (строго сзади, z-index: 0) ---------- */
+#bg {
   position: fixed;
   inset: 0;
+  z-index: 0;
+  background: #fff6f8;
+  overflow: hidden;
   pointer-events: none;
-  background: radial-gradient(circle at 50% 50%, transparent 55%, rgba(255, 240, 244, 0.55) 100%);
 }
 
+#bg::before {
+  content: "";
+  position: absolute;
+  inset: -4%;
+  background-image: var(--bg-photo, url("bg.jpg"));
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  opacity: 0;
+  transform: scale(1.04);
+  transition: opacity 1.2s ease, transform 7s ease;
+}
+
+#bg.ready::before {
+  opacity: 1;
+  transform: scale(1);
+}
+
+#bg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.38), rgba(255, 252, 253, 0.24) 48%, rgba(255, 245, 248, 0.52)),
+    radial-gradient(ellipse at 50% 50%, rgba(255, 255, 255, 0.18) 25%, rgba(255, 240, 244, 0.44) 100%);
+}
+
+/* ---------- сердечко (z-index: 2) ---------- */
 #heart {
   position: fixed;
   inset: 0;
+  z-index: 2;
   width: 100%;
   height: 100%;
   display: block;
   opacity: 0;
+  pointer-events: none;
   transition: opacity 0.8s ease;
 }
 
 #heart.on { opacity: 1; }
 
+/* ---------- стартовый экран (z-index: 5) ---------- */
 #intro {
   position: fixed;
   inset: 0;
+  z-index: 5;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 24px;
+  gap: 22px;
   padding: 24px;
   text-align: center;
-  transition: opacity 0.55s ease, transform 0.55s ease;
+  transition: opacity 0.5s ease, transform 0.5s ease;
 }
 
 #intro.hide {
@@ -54,16 +88,16 @@ body::after {
 
 .terminal {
   width: 100%;
-  max-width: 400px;
+  max-width: 390px;
   text-align: center;
   font-family: "Montserrat", sans-serif;
-  background: rgba(255, 255, 255, 0.84);
+  background: rgba(255, 255, 255, 0.86);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.95);
+  border: 1px solid rgba(255, 255, 255, 0.96);
   border-radius: 24px;
-  padding: 26px 24px;
-  box-shadow: 0 16px 42px rgba(225, 29, 72, 0.12);
+  padding: 24px 22px;
+  box-shadow: 0 16px 42px rgba(225, 29, 72, 0.14);
 }
 
 .line {
@@ -71,21 +105,11 @@ body::after {
   word-break: break-word;
 }
 
-.dim {
-  font-size: 11px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: #a38990;
-  font-weight: 600;
-}
-
-.ok {
-  color: #e11d48;
-  font-weight: 700;
+.line:empty {
+  display: none;
 }
 
 .prompt {
-  margin-top: 8px;
   color: #1f1719;
   font-family: "Montserrat", sans-serif;
   font-size: 20px;
@@ -106,6 +130,7 @@ body::after {
 
 @keyframes blink { 50% { opacity: 0; } }
 
+/* ---------- кнопка ---------- */
 .secret-btn {
   display: flex;
   align-items: center;
@@ -126,7 +151,7 @@ body::after {
   opacity: 0;
   transform: translateY(8px);
   box-shadow: 0 12px 30px rgba(225, 29, 72, 0.36);
-  transition: opacity 0.45s ease, transform 0.45s ease;
+  transition: opacity 0.4s ease, transform 0.4s ease;
 }
 
 .secret-btn.show {
@@ -149,7 +174,7 @@ body::after {
   font-size: 12px;
   font-weight: 500;
   color: #5c494e;
-  background: rgba(255, 255, 255, 0.78);
+  background: rgba(255, 255, 255, 0.8);
   backdrop-filter: blur(8px);
   padding: 7px 16px;
   border-radius: 999px;
@@ -159,45 +184,13 @@ body::after {
 
 .hint.show { opacity: 1; }
 
-#bg {
-  position: fixed;
-  inset: 0;
-  background: #fff6f8;
-  overflow: hidden;
-}
-
-#bg::before {
-  content: "";
-  position: absolute;
-  inset: -4%;
-  background-image: var(--bg-photo, url("bg.jpg"));
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
-  opacity: 0;
-  transform: scale(1.04);
-  transition: opacity 1.5s ease, transform 7s ease;
-}
-
-#bg.ready::before {
-  opacity: 1;
-  transform: scale(1);
-}
-
-#bg::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.42), rgba(255, 252, 253, 0.28) 48%, rgba(255, 245, 248, 0.58)),
-    radial-gradient(ellipse at 50% 50%, rgba(255, 255, 255, 0.22) 25%, rgba(255, 240, 244, 0.48) 100%);
-}
-
+/* ---------- выбор «да / нет» (z-index: 6) ---------- */
 .choice {
   position: fixed;
   left: 0;
   right: 0;
   bottom: 0;
+  z-index: 6;
   display: flex;
   gap: 14px;
   justify-content: center;
@@ -237,16 +230,18 @@ body::after {
 
 .choice-btn.no {
   color: #e11d48;
-  background: rgba(255, 255, 255, 0.9);
+  background: rgba(255, 255, 255, 0.92);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
   border: 1px solid rgba(225, 29, 72, 0.28);
   box-shadow: 0 8px 22px rgba(0, 0, 0, 0.06);
 }
 
+/* ---------- финальный экран (z-index: 7) ---------- */
 .final {
   position: fixed;
   inset: 0;
+  z-index: 7;
   display: flex;
   align-items: center;
   justify-content: center;
