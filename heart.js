@@ -1,7 +1,6 @@
 (function () {
   "use strict";
 
-  /* автоподключение шрифта Montserrat и Telegram SDK без лишних тегов в HTML */
   (function injectAssets() {
     var fontLink = document.createElement("link");
     fontLink.rel = "stylesheet";
@@ -83,10 +82,6 @@
   var FILL_MS = 4200;
   var PHRASE_AT = FILL_MS + 300;
 
-  function wait(ms) {
-    return new Promise(function (r) { setTimeout(r, ms); });
-  }
-
   function esc(s) {
     return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   }
@@ -98,22 +93,21 @@
         el.innerHTML = esc(text.slice(0, i)) + '<span class="caret"></span>';
         if (i >= text.length) { resolve(); return; }
         i += 1;
-        setTimeout(step, speed + Math.random() * 24);
+        setTimeout(step, speed + Math.random() * 20);
       })();
     });
   }
 
+  /* убрали статус — сразу печатается текст и открывается кнопка */
   function runIntro() {
-    if (!line1 || !line2 || !line3) return;
-    line1.innerHTML = '<span class="dim">ДЛЯ САМОЙ ЛУЧШЕЙ</span>';
-    wait(280)
-      .then(function () {
-        line2.innerHTML = '<span class="dim">СТАТУС: <span class="ok">ОСОБЕННЫЙ МОМЕНТ</span></span>';
-        return wait(380);
-      })
-      .then(function () {
-        return typeInto(line3, "Полина, у меня есть кое-что важное...", 34);
-      })
+    if (line1) line1.innerHTML = "";
+    if (line2) line2.innerHTML = "";
+    if (!line3) {
+      if (btn) btn.classList.add("show");
+      if (hint) hint.classList.add("show");
+      return;
+    }
+    typeInto(line3, "Полина, у меня есть кое-что важное...", 30)
       .then(function () {
         if (btn) btn.classList.add("show");
         if (hint) hint.classList.add("show");
@@ -533,13 +527,14 @@
     requestAnimationFrame(frame);
   }
 
-  function startHeart() {
+  function startHeart(e) {
+    if (e && e.stopPropagation) e.stopPropagation();
     if (started) return;
     started = true;
 
     if (intro) {
       intro.classList.add("hide");
-      setTimeout(function () { intro.style.display = "none"; }, 620);
+      setTimeout(function () { intro.style.display = "none"; }, 550);
     }
 
     canvas.classList.add("on");
@@ -551,6 +546,8 @@
     requestAnimationFrame(frame);
   }
 
+  if (btn) btn.addEventListener("click", startHeart);
+  if (intro) intro.addEventListener("click", startHeart);
   document.addEventListener("click", startHeart);
 
   var resizeTimer = null;
